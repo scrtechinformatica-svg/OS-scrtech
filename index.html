@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F1115" />
+  <title>SCR-Tech OS — Ordens de Serviço</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TELA DE LOGIN -->
+  <section id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-header">
+        <!-- Espaço para logo retangular com fundo transparente -->
+        <div class="logo-slot">LOGO (TRANSPARENTE)</div>
+        <h1>Controle de OS</h1>
+        <p>Acesse com sua conta da equipe</p>
+      </div>
+
+      <form id="login-form" class="stack-gap">
+        <div class="field">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" type="email" placeholder="tecnico@scrtech.com.br" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Senha</label>
+          <input id="login-password" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Entrar</button>
+      </form>
+
+      <div class="demo-box">
+        <span>Teste rápido sem servidor:</span>
+        <div class="demo-actions">
+          <button type="button" id="demo-admin-btn" class="btn btn-secondary">Entrar como Admin</button>
+          <button type="button" id="demo-tech-btn" class="btn btn-secondary">Entrar como Técnico</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-slot small">LOGO</div>
+        <div>
+          <strong>Ordens de Serviço</strong>
+          <small id="current-user-badge" class="muted"></small>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="dashboard-view">OS</button>
+        <button class="nav-btn" data-view="new-os-view">+ Nova OS</button>
+        <button class="nav-btn admin-only" data-view="team-view">Equipe</button>
+      </nav>
+
+      <button id="logout-btn" class="btn btn-ghost">Sair</button>
+    </header>
+
+    <main class="container">
+      <!-- DASHBOARD -->
+      <section id="dashboard-view" class="view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="muted">OS Abertas / Em Análise</span>
+            <strong id="stat-open">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="muted">Concluídas / Entregues</span>
+            <strong id="stat-done">0</strong>
+          </div>
+          <div class="stat-card admin-only">
+            <span class="muted">Total em OS (R$)</span>
+            <strong id="stat-total">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <input id="search-input" type="search" placeholder="Buscar por cliente, equipamento ou nº OS..." />
+          <select id="status-filter">
+            <option value="ALL">Todos os status</option>
+            <option value="Aberta">Aberta</option>
+            <option value="Em Análise">Em Análise</option>
+            <option value="Aguardando Peça">Aguardando Peça</option>
+            <option value="Concluída">Concluída</option>
+            <option value="Entregue">Entregue</option>
+          </select>
+          <select id="tech-filter">
+            <option value="ALL">Todos os responsáveis</option>
+          </select>
+        </div>
+
+        <div id="os-list" class="os-list"></div>
+      </section>
+
+      <!-- NOVA OS -->
+      <section id="new-os-view" class="view hidden">
+        <div class="card">
+          <h2>Abrir Nova Ordem de Serviço</h2>
+          <form id="new-os-form" class="form-grid">
+            <div class="field">
+              <label for="os-client">Cliente</label>
+              <input id="os-client" type="text" placeholder="Nome do cliente" required />
+            </div>
+            <div class="field">
+              <label for="os-phone">Telefone / WhatsApp</label>
+              <input id="os-phone" type="text" placeholder="(22) 99999-9999" required />
+            </div>
+            <div class="field">
+              <label for="os-equipment">Equipamento</label>
+              <input id="os-equipment" type="text" placeholder="Ex.: Notebook, Desktop, Câmera" required />
+            </div>
+            <div class="field">
+              <label for="os-tech">Técnico Responsável</label>
+              <select id="os-tech"></select>
+            </div>
+            <div class="field full-span">
+              <label for="os-defect">Defeito Relatado</label>
+              <textarea id="os-defect" rows="3" placeholder="Descreva o problema informado pelo cliente" required></textarea>
+            </div>
+            <div class="field">
+              <label for="os-service-val">Valor Serviços (R$)</label>
+              <input id="os-service-val" type="number" step="0.01" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="os-parts-val">Valor Peças (R$)</label>
+              <input id="os-parts-val" type="number" step="0.01" min="0" value="0" />
+            </div>
+            <div class="full-span form-actions">
+              <button type="submit" class="btn btn-primary">Salvar Ordem de Serviço</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- DETALHES E EXECUÇÃO DA OS -->
+      <section id="detail-view" class="view hidden">
+        <button id="back-to-list-btn" class="btn btn-ghost mb-12">← Voltar para lista</button>
+        <div id="os-detail-content" class="card"></div>
+      </section>
+
+      <!-- GESTÃO DE EQUIPE (APENAS ADMIN) -->
+      <section id="team-view" class="view hidden admin-only">
+        <div class="card">
+          <h2>Equipe e Permissões</h2>
+          <form id="add-member-form" class="form-grid mb-16">
+            <div class="field">
+              <label for="member-name">Nome do Funcionário</label>
+              <input id="member-name" type="text" placeholder="Ex.: Lucas Almeida" required />
+            </div>
+            <div class="field">
+              <label for="member-email">E-mail</label>
+              <input id="member-email" type="email" placeholder="lucas@scrtech.com.br" required />
+            </div>
+            <div class="field">
+              <label for="member-role">Perfil</label>
+              <select id="member-role">
+                <option value="tecnico">Técnico</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            <div class="field align-end">
+              <button type="submit" class="btn btn-primary full-width">Adicionar à Equipe</button>
+            </div>
+          </form>
+          <div id="team-list" class="stack-gap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
